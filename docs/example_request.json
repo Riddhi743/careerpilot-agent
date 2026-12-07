@@ -1,0 +1,26 @@
+{
+  "candidate": {
+    "candidate_id": "C-001",
+    "skills": ["Python", "FastAPI", "SQL"],
+    "work_experience": [
+      { "title": "Backend Developer", "duration_months": 36, "skills_used": ["python"] }
+    ],
+    "education": [{ "level": "BACHELORS" }],
+    "preferred_locations": ["Bengaluru"],
+    "open_to_remote": true,
+    "notice_period_days": 30,
+    "authorized_countries": ["India"],
+    "requires_sponsorship": false
+  },
+  "job": {
+    "job_id": "J-001",
+    "title": "Backend Engineer",
+    "mandatory_skills": ["Python", "SQL"],
+    "preferred_skills": ["Docker"],
+    "min_experience_years": 2,
+    "min_education": "BACHELORS",
+    "locations": ["Bengaluru"],
+    "work_country": "India",
+    "max_notice_period_days": 60
+  }
+}
