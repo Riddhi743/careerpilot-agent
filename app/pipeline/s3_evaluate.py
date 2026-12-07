@@ -6,7 +6,7 @@ The soft score is NOT used here: it can only affect confidence later.
 """
 from dataclasses import dataclass
 from typing import Optional
-
+from app.core.geo import norm_city as _norm_city, norm_country as _norm_country
 from app.core.skills_ontology import CandidateSkills, candidate_skill_set, match_skill
 from app.core.tri_state import Tri, all_of
 from app.models.candidate import EDU_RANK, CandidateProfile
@@ -15,17 +15,6 @@ from app.pipeline.s2_extract import ExtractionResult, Requirement
 
 _EPS = 1e-9
 
-_CITY_ALIASES = {
-    "bangalore": "bengaluru", "bombay": "mumbai", "madras": "chennai",
-    "calcutta": "kolkata", "gurgaon": "gurugram", "new delhi": "delhi",
-}
-_COUNTRY_ALIASES = {
-    "usa": "united states", "us": "united states", "u.s.": "united states",
-    "united states of america": "united states", "america": "united states",
-    "uk": "united kingdom", "britain": "united kingdom", "great britain": "united kingdom",
-    "uae": "united arab emirates",
-}
-
 
 @dataclass
 class EvaluationResult:
@@ -33,14 +22,6 @@ class EvaluationResult:
     decision: Decision
 
 
-def _norm_city(s: str) -> str:
-    n = s.casefold().split(",")[0].strip()
-    return _CITY_ALIASES.get(n, n)
-
-
-def _norm_country(s: str) -> str:
-    n = s.casefold().strip()
-    return _COUNTRY_ALIASES.get(n, n)
 
 
 def _years(months: float) -> str:

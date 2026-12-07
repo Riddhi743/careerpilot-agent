@@ -166,3 +166,9 @@ def test_batch_rejects_empty_and_oversized_job_lists():
     assert post(_batch_body([]), "/v1/evaluate/batch").status_code == 422
     too_many = [make_job(job_id=f"J-{i}") for i in range(21)]
     assert post(_batch_body(too_many), "/v1/evaluate/batch").status_code == 422
+
+def test_response_includes_stage_trace():
+    body = post(make_request()).json()
+    assert [t["stage"] for t in body["trace"]] == [
+        "S1_validate", "S2_extract", "S3_evaluate", "S4_verify", "S5_respond",
+    ]

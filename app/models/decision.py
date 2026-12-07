@@ -51,6 +51,11 @@ class ConfidenceBreakdown(BaseModel):
     final: float = Field(ge=0, le=1)
     method: str
 
+class StageTrace(BaseModel):
+    stage: str
+    status: str     # OK | FLAGGED | DOWNGRADED
+    detail: str     # counts only, never candidate data
+
 
 class EvaluateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -71,3 +76,4 @@ class EvaluationResponse(BaseModel):
     security_flags: list[SecurityFlag]
     evidence: list[EvidenceItem]
     verifier_agreed: bool
+    trace: list[StageTrace] = Field(default_factory=list)

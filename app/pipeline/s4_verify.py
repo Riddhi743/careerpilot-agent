@@ -2,8 +2,9 @@
 
 S3 produced evidence AND a decision. S4 does not trust either. It:
   1. checks the evidence list is complete and matches the extracted requirements
-  2. recomputes the cheap deterministic checks (experience, notice period,
-     education, listed skills) straight from the raw candidate, ignoring S3's logic
+  2. recomputes the deterministic checks (experience, notice period, education,
+     location, work authorization, listed skills) straight from the raw
+     candidate, ignoring S3's logic
   3. re-derives the decision with its own implementation (counting, not all_of)
   4. enforces hard safety invariants
 
@@ -13,6 +14,7 @@ into ELIGIBLE; it can only downgrade it.
 from dataclasses import dataclass, field
 from typing import Optional
 
+from app.core.geo import norm_city, norm_country
 from app.core.skills_ontology import candidate_skill_set
 from app.core.tri_state import Tri
 from app.models.candidate import EDU_RANK, CandidateProfile
@@ -43,6 +45,42 @@ def _rederive(evidence: list[EvidenceItem], has_contradictions: bool) -> Decisio
     return Decision.ELIGIBLE
 
 
+def _expected_location(req: Requirement, c: CandidateProfile) -> Tri:
+    wanted = {norm_city(x) for x in req.params["locations"]}
+    prefs = c.preferred_locations
+    city_match = prefs is not None and bool(wanted & {norm_city(x) for x in prefs})
+    remote_works = bool(req.params["remote_ok"]) and c.open_to_remote is True
+    if city_match or remote_works:
+        return Tri.PASS
+    remote_still_possible = bool(req.params["remote_ok"]) and c.open_to_remote is None
+    if prefs is None or remote_still_possible:
+        return Tri.UNKNOWN
+    return Tri.FAIL
+
+
+def _expected_authorization(req: Requirement, c: CandidateProfile) -> Tri:
+    country = norm_country(req.params["country"])
+    sponsor_offered = req.params["sponsorship"]
+    needs_sponsor = c.requires_sponsorship
+    authorized_here = (None if c.authorized_countries is None
+                       else country in {norm_country(x) for x in c.authorized_countries})
+
+    if authorized_here is True and needs_sponsor is True:
+        return Tri.UNKNOWN            # conflicting candidate data
+    if authorized_here is False and needs_sponsor is False:
+        return Tri.UNKNOWN            # conflicting candidate data
+    if authorized_here is True:
+        return Tri.PASS
+    if authorized_here is None and needs_sponsor is not True:
+        return Tri.UNKNOWN            # nothing provided
+    # candidate needs sponsorship here
+    if sponsor_offered is True:
+        return Tri.PASS
+    if sponsor_offered is False:
+        return Tri.FAIL
+    return Tri.UNKNOWN
+
+
 def _expected_status(req: Requirement, c: CandidateProfile) -> Optional[Tri]:
     """Recompute from raw data. None = this check isn't independently recomputable."""
     months = None if c.work_experience is None else sum(e.duration_months for e in c.work_experience)
@@ -64,6 +102,12 @@ def _expected_status(req: Requirement, c: CandidateProfile) -> Optional[Tri]:
             return Tri.UNKNOWN
         best = max((EDU_RANK[e.level] for e in c.education), default=0)
         return Tri.PASS if best >= EDU_RANK[req.params["level"]] else Tri.FAIL
+    if req.id == "location":
+        return _expected_location(req, c)
+    if req.id == "work_authorization":
+        return _expected_authorization(req, c)
+    if req.id.startswith("restriction:"):
+        return Tri.UNKNOWN            # unverifiable restrictions always need a human
     return None
 
 

@@ -8,7 +8,7 @@ from typing import Optional
 from app.core.confidence import compute_confidence
 from app.core.counterfactuals import build_counterfactuals
 from app.core.tri_state import Tri
-from app.models.decision import Decision, EvaluationResponse, EvidenceItem, Severity
+from app.models.decision import Decision, EvaluationResponse, EvidenceItem, Severity, StageTrace
 from app.pipeline.s2_extract import ExtractionResult
 from app.pipeline.s4_verify import VerificationResult
 from app.security.redaction import redact_response
@@ -44,10 +44,17 @@ def build_response(
     extraction: ExtractionResult,
     evidence: list[EvidenceItem],
     verification: VerificationResult,
+    trace: Optional[list[StageTrace]] = None,
 ) -> EvaluationResponse:
+    
     decision = verification.final_decision
     flags = extraction.security_flags
     confidence = compute_confidence(decision, evidence, flags)
+
+    stages = list(trace or []) + [StageTrace(
+        stage="S5_respond", status="OK",
+        detail=f"Final decision {decision.value}; confidence {confidence.final:.2f}; sensitive data redacted",
+    )]
 
     hard = [e for e in evidence if e.severity == Severity.HARD]
     hard_fail = [e for e in hard if e.status == Tri.FAIL]
@@ -123,5 +130,6 @@ def build_response(
         security_flags=flags,
         evidence=evidence,
         verifier_agreed=verification.agreed,
+        trace=stages,
     )
     return redact_response(response)

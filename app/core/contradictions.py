@@ -4,6 +4,7 @@ A contradictory JD cannot be evaluated reliably, so the pipeline forces
 NEEDS_REVIEW and explains exactly which fields conflict.
 """
 import re
+from app import config
 
 from app.models.candidate import EDU_RANK
 from app.models.decision import SecurityFlag
@@ -62,7 +63,7 @@ def detect_contradictions(job: JobDescription) -> list[SecurityFlag]:
         flags.append(_flag("restrictions", f"restrictions say freshers/no experience but min experience is {min_exp}y"))
     if _NO_DEGREE.search(restr) and job.min_education is not None and EDU_RANK[job.min_education] >= EDU_RANK_BACHELORS:
         flags.append(_flag("min_education", "restrictions say no degree required but a degree is mandatory"))
-    if _IMMEDIATE.search(restr) and job.max_notice_period_days is not None and job.max_notice_period_days > 15:
+    if _IMMEDIATE.search(restr) and job.max_notice_period_days is not None and job.max_notice_period_days > config.IMMEDIATE_JOINER_MAX_DAYS:
         flags.append(_flag("max_notice_period_days",
                            f"immediate joiners wanted but max notice period is {job.max_notice_period_days} days"))
 

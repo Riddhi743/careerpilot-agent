@@ -4,16 +4,19 @@ rootdir: C:\Users\riddh\OneDrive\Desktop\careerpilot-agent
 configfile: pytest.ini
 testpaths: tests
 plugins: anyio-4.16.0, hypothesis-6.168.5
-collected 101 items
+collected 118 items
 
-tests\test_adversarial.py ..........................                     [ 25%]
-tests\test_api.py ...................                                    [ 44%]
-tests\test_boundary.py ..................                                [ 62%]
-tests\test_contradictions.py ...........                                 [ 73%]
-tests\test_missing_info.py ..........                                    [ 83%]
-tests\test_negative.py ......                                            [ 89%]
-tests\test_positive.py ........                                          [ 97%]
-tests\test_properties.py ...                                             [100%]
+tests\test_adversarial.py ..........................                     [ 22%]
+tests\test_api.py ....................                                   [ 38%]
+tests\test_boundary.py ..................                                [ 54%]
+tests\test_contradictions.py ...........                                 [ 63%]
+tests\test_missing_info.py ..........                                    [ 72%]
+tests\test_negative.py ......                                            [ 77%]
+tests\test_positive.py ........                                          [ 83%]
+tests\test_properties.py ...                                             [ 86%]
+tests\test_restrictions.py .......                                       [ 92%]
+tests\test_trace.py ...                                                  [ 94%]
+tests\test_verifier.py ......                                            [100%]
 
 ============================== warnings summary ===============================
 .venv\lib\site-packages\fastapi\telemetry\_api.py:10
@@ -25,4 +28,4 @@ tests\test_properties.py ...                                             [100%]
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 101 passed, 2 warnings in 7.13s =======================
+======================= 118 passed, 2 warnings in 8.93s =======================

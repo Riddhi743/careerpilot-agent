@@ -123,7 +123,34 @@ Response (full output from a real run):
       "note": null
     }
   ],
-  "verifier_agreed": true
+  "verifier_agreed": true,
+  "trace": [
+    {
+      "stage": "S1_validate",
+      "status": "OK",
+      "detail": "Input valid; 0 optional candidate field(s) not provided"
+    },
+    {
+      "stage": "S2_extract",
+      "status": "OK",
+      "detail": "8 requirement(s) extracted; 0 injection flag(s); 0 job contradiction(s)"
+    },
+    {
+      "stage": "S3_evaluate",
+      "status": "OK",
+      "detail": "7 PASS, 1 FAIL, 0 UNKNOWN; evaluator decision ELIGIBLE"
+    },
+    {
+      "stage": "S4_verify",
+      "status": "OK",
+      "detail": "Independent recomputation agrees"
+    },
+    {
+      "stage": "S5_respond",
+      "status": "OK",
+      "detail": "Final decision ELIGIBLE; confidence 0.80; sensitive data redacted"
+    }
+  ]
 }
 ```
 

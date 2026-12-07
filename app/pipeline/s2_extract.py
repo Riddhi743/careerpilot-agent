@@ -11,8 +11,9 @@ Requirement ids follow the convention counterfactuals.py relies on:
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
+from app import config
 from app.core.contradictions import (
-    _CITIZEN_ONLY, _NO_REMOTE, _NO_SPONSOR, _REMOTE_ONLY, detect_contradictions,
+    _CITIZEN_ONLY, _IMMEDIATE, _NO_REMOTE, _NO_SPONSOR, _REMOTE_ONLY, detect_contradictions,
 )
 from app.core.injection_guard import sanitize_model
 from app.core.skills_ontology import canonical
@@ -51,6 +52,8 @@ def _classify_restriction(text_cf: str) -> str:
         return "no_remote"
     if _REMOTE_ONLY.search(text_cf):
         return "remote_only"
+    if _IMMEDIATE.search(text_cf):
+        return "immediate"
     return "other"
 
 
@@ -101,9 +104,14 @@ def _build_requirements(job: JobDescription) -> tuple[list[Requirement], list[st
         reqs.append(Requirement("work_authorization", Severity.HARD, job.work_country,
                                 {"country": job.work_country, "sponsorship": sponsorship}))
 
-    if job.max_notice_period_days is not None:
-        n = job.max_notice_period_days
-        reqs.append(Requirement("notice_period", Severity.HARD, f"{n} days", {"days": n}))
+    # Notice period: the job's own limit, tightened by an "immediate joiners" restriction
+    notice_limit = job.max_notice_period_days
+    if "immediate" in kinds:
+        cap = config.IMMEDIATE_JOINER_MAX_DAYS
+        notice_limit = cap if notice_limit is None else min(notice_limit, cap)
+    if notice_limit is not None:
+        reqs.append(Requirement("notice_period", Severity.HARD, f"{notice_limit} days",
+                                {"days": notice_limit}))
 
     # Restrictions we cannot verify automatically -> human review
     seen_r: set[str] = set()

@@ -20,3 +20,5 @@ MAX_LONG_TEXT = 2000
 MAX_EXPERIENCE_MONTHS = 600
 MAX_NOTICE_DAYS = 365
 MAX_REQUEST_BYTES = 200_000
+
+IMMEDIATE_JOINER_MAX_DAYS = 15   # "immediate joiners" restriction caps the notice period at this
