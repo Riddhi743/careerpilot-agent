@@ -28,4 +28,4 @@ tests\test_verifier.py ......                                            [100%]
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 118 passed, 2 warnings in 8.93s =======================
+======================= 118 passed, 2 warnings in 9.44s =======================

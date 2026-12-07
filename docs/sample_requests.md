@@ -1,7 +1,7 @@
 # Sample API requests and responses
 
 All data is synthetic. Start the server with `uvicorn app.main:app --reload`.
-Responses 2 to 4 are abridged: the `evidence` array is cut for readability, and all other fields are shown.
+Example 1 is the full output from a real run. In examples 2 to 4 the `reasons`, `evidence` and `trace` arrays are cut for readability, and the other fields are shown.
 
 ## 1. All mandatory requirements met: ELIGIBLE
 
@@ -226,7 +226,7 @@ Same request as example 1, with these two job fields changed:
 "max_experience_years": 2
 ```
 
-The response has `"decision": "NEEDS_REVIEW"`, a `JD_CONTRADICTION` entry in `security_flags` saying minimum experience (5.0y) exceeds maximum (2.0y), and a counterfactual starting "Clarify the job description".
+The response has `"decision": "NEEDS_REVIEW"`, a `JD_CONTRADICTION` entry in `security_flags` saying minimum experience (5.0y) exceeds maximum (2.0y), and a counterfactual starting "Clarify the job description".The S2 entry in `trace` has status `FLAGGED`.
 
 ## 5. Malformed input: 422
 
